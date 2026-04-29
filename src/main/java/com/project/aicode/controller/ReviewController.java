@@ -15,6 +15,16 @@ public class ReviewController {
 
     @PostMapping
     public ReviewResponse reviewCode(@RequestBody ReviewRequest request) {
+
+        // Debug
+        System.out.println("CODE: " + request.getCode());
+        System.out.println("LANG: " + request.getLanguage());
+
+        // Basic validation
+        if (request.getCode() == null || request.getLanguage() == null) {
+            throw new RuntimeException("Code or Language is missing in request");
+        }
+
         return reviewService.reviewCode(request);
     }
 }

@@ -1,10 +1,23 @@
 package com.project.aicode.dto;
 
-import lombok.Builder;
-import lombok.Data;
+// import lombok.Builder;
+// import lombok.Data;
 
-@Data
-@Builder
+// @Data
+// public @Builder
+// public class ReviewResponse {
+//     private String feedback;
+// }
+
 public class ReviewResponse {
+
     private String feedback;
+
+    public ReviewResponse(String feedback) {
+        this.feedback = feedback;
+    }
+
+    public String getFeedback() {
+        return feedback;
+    }
 }
