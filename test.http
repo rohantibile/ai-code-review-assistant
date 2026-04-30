@@ -5,3 +5,16 @@ Content-Type: application/json
   "code": "public class Test { public static void main(String[] args) { System.out.println(\"Hello\"); } }",
   "language": "java"
 }
+
+# POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyCaGUDvjSLusMdzIa24nF58vYQC_6a7rOE
+# Content-Type: application/json
+
+# {
+#   "contents": [
+#     {
+#       "parts": [
+#         { "text": "Say hello" }
+#       ]
+#     }
+#   ]
+# }

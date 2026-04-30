@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class AiService {
@@ -19,41 +19,47 @@ public class AiService {
 
         this.apiKey = apiKey;
         this.webClient = WebClient.builder()
-                .baseUrl("https://generativelanguage.googleapis.com")
+                .baseUrl("https://generativelanguage.googleapis.com/v1beta")
                 .build();
     }
 
     public String getCodeReview(String code, String language) {
 
-        String prompt = "Act as a senior developer. Review the following " + language + " code and provide:\n"
-                + "1. Bugs\n2. Improvements\n3. Best Practices\n\nCode:\n" + code;
+        String prompt = "Act as a senior developer. Review the following "
+                + language + " code:\n" + code;
 
         Map<String, Object> requestBody = Map.of(
-                "contents", java.util.List.of(
-                        Map.of(
-                                "parts", java.util.List.of(
-                                        Map.of("text", prompt)))));
+                "contents", List.of(
+                        Map.of("parts", List.of(
+                                Map.of("text", prompt)))));
 
-        try {
-            return webClient.post()
-                    .uri("/v1/models/gemini-2.5-flash:generateContent")
-                    .header("Content-Type", "application/json")
-                    .header("key", apiKey)
-                    .bodyValue(requestBody)
-                    .retrieve()
-                    .bodyToMono(String.class)
-                    // .map(response -> {
-                    //     var candidates = (java.util.List<Map<String, Object>>) response.get("candidates");
-                    //     var content = (Map<String, Object>) candidates.get(0).get("content");
-                    //     var parts = (java.util.List<Map<String, Object>>) content.get("parts");
-                    //     return parts.get(0).get("text").toString();
-                    // })
-                    .doOnNext(System.out::println)
-                    .block();
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="
+                + apiKey;
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "Error while calling AI service: " + e.getMessage();
+        for (int i = 0; i < 3; i++) {
+            try {
+                return webClient.post()
+                        .uri(url)
+                        .header("Content-Type", "application/json")
+                        .bodyValue(requestBody)
+                        .retrieve()
+                        .bodyToMono(Map.class)
+                        .map(response -> {
+                            var candidates = (List<Map<String, Object>>) response.get("candidates");
+                            var content = (Map<String, Object>) candidates.get(0).get("content");
+                            var parts = (List<Map<String, Object>>) content.get("parts");
+                            return parts.get(0).get("text").toString();
+                        })
+                        .block();
+            } catch (Exception e) {
+                System.out.println("Retrying... attempt " + (i + 1));
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ignored) {
+                }
+            }
         }
+
+        throw new RuntimeException("AI service unavailable after retries");
     }
 }

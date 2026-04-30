@@ -6,7 +6,7 @@ import com.project.aicode.entity.CodeReview;
 import com.project.aicode.repository.CodeReviewRepository;
 
 import org.springframework.stereotype.Service;
-import lombok.RequiredArgsConstructor;
+//import lombok.RequiredArgsConstructor;
 
 // @Service
 // public class ReviewService {
